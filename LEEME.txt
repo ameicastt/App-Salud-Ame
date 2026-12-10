@@ -351,10 +351,9 @@ información de una paciente ni una valoración clínica. No se cargan datos de
 demostración en una instalación nueva: la aplicación comienza vacía.
 
 Este es un proyecto de desarrollo para abrir y revisar en Android Studio.
-Repositorio previsto para compartir el proyecto:
+Repositorio público del proyecto:
 https://github.com/ameicastt/App-Salud-Ame
 
-La preparación de esta guía no confirma que la publicación haya terminado.
 No es una publicación en Google Play. Los repositorios de la materia se
 consultaron como referencia y no se modificaron.
 

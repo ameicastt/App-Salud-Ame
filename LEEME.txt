@@ -1,0 +1,377 @@
+APP SALUD AME — PROYECTO FINAL DE ANDROID
+Guía para abrir, entender y presentar el proyecto
+
+QUÉ HACE
+
+App Salud Ame es el nombre del proyecto; la aplicación se muestra como
+RitmoVital. Permite anotar manualmente lecturas de salud y
+consultarlas por fecha. Cada registro reúne:
+  • Fecha y hora.
+  • Presión sistólica y diastólica, en mmHg.
+  • Glucosa en sangre, en mg/dL.
+  • Oxigenación SpO₂, como porcentaje.
+  • Una nota opcional.
+
+Se pueden guardar varias lecturas en un mismo día. No se configura un máximo
+diario. Cada captura es independiente y tiene su propio identificador.
+El campo de glucosa representa la lectura de azúcar en sangre; no se guarda
+un diagnóstico de diabetes.
+
+Las lecturas se almacenan en Room dentro del dispositivo. No hay cuentas,
+servidor, sincronización en la nube, conexión a sensores ni medición automática.
+El manifiesto no solicita permiso de Internet y desactiva la copia de seguridad
+automática de la aplicación. Desinstalarla o borrar sus datos elimina los registros.
+La app organiza datos y calcula promedios; no interpreta resultados médicos.
+
+ABRIR EN ANDROID STUDIO
+
+1. Si recibiste un ZIP, descomprímelo primero.
+2. En Android Studio selecciona Open, o File > Open.
+3. Selecciona la carpeta raíz del proyecto o repositorio, que contiene settings.gradle.kts,
+   build.gradle.kts, gradlew y la carpeta app. No abras solamente app.
+4. Deja que Gradle sincronice y descargue las dependencias. La primera
+   sincronización necesita Internet; la aplicación instalada funciona sin él.
+5. En SDK Manager verifica que esté instalada la plataforma SDK API 37.
+   El proyecto compila y apunta a SDK 37, y puede ejecutarse desde Android 8.0
+   (API 26): minSdk = 26.
+6. Usa el JDK incluido con una versión de Android Studio compatible con AGP
+   9.3.3. En Settings/Preferences > Build, Execution, Deployment > Build Tools
+   > Gradle revisa Gradle JDK. El código del proyecto usa compatibilidad Java 17;
+   el JDK de ejecución de Gradle puede ser el JBR más reciente incluido en Studio.
+7. Crea o selecciona un emulador en Device Manager, o conecta un teléfono con
+   depuración USB. Elige la configuración app y pulsa Run.
+
+Android Studio crea local.properties con la ruta de tu SDK. Esa ruta depende
+de cada computadora: no copies una ruta de otra persona. No hace falta instalar
+Gradle globalmente; el proyecto incluye su wrapper.
+
+VERSIONES Y RELACIÓN CON LA MATERIA
+
+Se revisaron los repositorios indicados en las capturas del curso:
+  https://github.com/Instituto-Tecnologico-de-la-Laguna/room
+  https://github.com/jmot4/OnBoardingApp
+  https://github.com/Instituto-Tecnologico-de-la-Laguna/myapp
+
+El ejemplo Room usa Kotlin, Compose, Room, Hilt, un repositorio, ViewModel,
+Flow y Navigation Compose. Se conservaron esas tecnologías en este proyecto.
+Las ramas mvv-01 y navegacion-02 de myapp muestran la separación del estado
+en ViewModel y la navegación con argumentos. OnBoardingApp sirve de referencia
+para guardar una preferencia y mostrar una bienvenida una sola vez.
+
+Versiones tomadas del catálogo actual del repositorio Room de la materia:
+  Android Gradle Plugin (AGP): 9.3.3
+  Gradle wrapper: 9.9.1
+  Plugin Kotlin Compose: 2.3.20
+  KSP: 2.3.13
+  Dagger Hilt: 2.60.1
+  Room: 2.8.5
+  Navigation Compose: 2.10.2
+  Compose BOM: 2026.02.01
+  Activity Compose: 1.13.0
+  Lifecycle: 2.11.0
+  Core KTX: 1.19.1
+
+Complementos usados aquí:
+  DataStore Preferences: 1.1.7
+  Core SplashScreen: 1.0.1
+  Hilt Lifecycle ViewModel Compose: 1.3.0
+
+Las versiones están declaradas en gradle/libs.versions.toml y app/build.gradle.kts.
+AGP 9 incluye soporte Kotlin: no se agregó org.jetbrains.kotlin.android.
+El ejemplo del curso usa minSdk 24; este proyecto usa 26 para trabajar con
+java.time directamente. El pager y el gesto de eliminar usan componentes de
+Compose, sin necesitar Accompanist ni una biblioteca externa de gráficas.
+
+PANTALLAS Y USO
+
+Bienvenida: explica cómo registrar, consultar y conservar las lecturas. Cuando
+se termina, DataStore guarda onboarding_completed = true. Una instalación nueva
+empieza sin lecturas ni datos de demostración.
+
+Inicio: muestra los promedios de la fecha elegida. Permite cambiar el día,
+agregar un registro y abrir todos los registros. Cada tarjeta indica cuántas
+lecturas intervienen. Una captura cuenta como una lectura de glucosa, una de
+presión y una de oxigenación, por eso dos registros son seis mediciones en total.
+
+Registros: muestra el historial agrupado por fecha, primero lo más reciente.
+Los filtros Todos, Hoy y Fecha ayudan a buscar. Tocar una tarjeta o su lápiz
+abre la edición. El botón de papelera y deslizar hacia la izquierda solicitan
+confirmación antes de eliminar. Cancelar conserva el registro.
+
+Nueva lectura / Editar lectura: fecha y hora se pueden cambiar. Los tres tipos
+de medición son obligatorios; presión tiene dos campos. Se validan campos
+vacíos, formato numérico y límites de captura. Glucosa admite punto o coma
+decimal. Los límites evitan errores de escritura: no son rangos de normalidad.
+Guardar espera a que Room termine. Si ocurre un error, el formulario conserva
+los valores. Volver con cambios pendientes ofrece seguir editando o descartarlos.
+
+Estadísticas del mes: permite elegir otro mes, ver cuántos registros y días
+tienen lecturas y consultar los promedios mensuales. El selector cambia la
+gráfica entre glucosa, presión y oxigenación; cada barra resume un día.
+Presión muestra sistólica y diastólica por separado. También presenta mínimos
+y máximos de los promedios diarios y una tabla diaria desplegable.
+
+CÓMO SE CALCULAN LOS PROMEDIOS
+
+Promedio = suma de los valores / número de registros del periodo.
+La sistólica y la diastólica se promedian por separado. Por ejemplo, para
+120/80 y 130/90, el resultado es 125/85 mmHg. No se mezclan los cuatro números.
+Glucosa y oxigenación se calculan de manera independiente.
+
+Inicio usa únicamente el día elegido, según la zona horaria del dispositivo.
+Estadísticas usa todas las lecturas del mes elegido. Si un día tiene tres capturas y
+otro solo una, cada captura participa una vez en el promedio mensual.
+La gráfica agrupa primero por día y calcula el promedio de la medición elegida.
+El promedio mensual se calcula con todas las lecturas, no con los promedios
+diarios. Los días sin datos quedan en blanco,
+y una pantalla vacía muestra guiones o un mensaje, nunca un promedio inventado.
+
+ARQUITECTURA: QUÉ HACE CADA PIEZA
+
+Las rutas de código siguientes parten de:
+app/src/main/java/com/example/misalud/
+
+Entidad — data/HealthRecord.kt
+  Define una fila: ID autogenerado, fecha/hora, sistólica, diastólica, glucosa,
+  oxigenación y notas. @Entity indica la tabla health_records.
+
+DAO — data/HealthRecordDao.kt
+  Contiene las consultas SQL y @Insert, @Update, @Delete. observeAll() devuelve
+  Flow<List<HealthRecord>> ordenado por fecha e ID descendentes. getById()
+  obtiene el registro elegido para editarlo.
+
+Base de datos — data/HealthDatabase.kt
+  Declara la base Room versión 1 y expone el DAO. El archivo local se llama
+  mi_salud.db. El esquema de Room se exporta a app/schemas.
+
+Repositorio — data/HealthRepository.kt
+  Ofrece operaciones a los ViewModel y concentra el acceso al DAO. Las vistas
+  no crean bases de datos ni ejecutan SQL directamente.
+
+Inyección de dependencias — di/AppModule.kt y MiSaludApplication.kt
+  Hilt crea y entrega la base, el DAO y DataStore. @Singleton mantiene una
+  instancia compartida de la base. @Inject permite recibir dependencias por
+  constructor. @HiltAndroidApp inicia Hilt en Application.
+
+ViewModel — viewmodel/HealthViewModel.kt
+  Observa los registros, publica el estado de carga/datos/error y solicita
+  eliminaciones. La pantalla recibe estado y comunica acciones.
+
+ViewModel — viewmodel/RecordViewModel.kt
+  Carga un registro por ID, mantiene los campos del formulario, valida y decide
+  entre insertar o actualizar. SavedStateHandle ayuda a conservar el formulario
+  cuando Android recrea la pantalla o restaura su estado.
+
+ViewModel — viewmodel/StartupViewModel.kt
+  Lee DataStore antes de decidir entre bienvenida e Inicio. Gestiona también
+  el guardado de la preferencia y los errores del arranque.
+
+Reglas — domain/RecordValidation.kt y domain/HealthSummary.kt
+  Separan validaciones y funciones de cálculo/agrupación que pueden probarse
+  sin dibujar una interfaz. HealthSummary trata las dos presiones por separado.
+
+Interfaz — ui/screens/, ui/components/ y ui/theme/Theme.kt
+  Compose dibuja las pantallas y componentes. El tema utiliza azul, con
+  acentos rosa, violeta y celeste y variantes clara y oscura. Los textos muestran unidades;
+  los colores no califican un resultado médico.
+
+Navegación — ui/MiSaludApp.kt
+  Contiene Inicio, Registros, Estadísticas y registro/{id}. ID 0 significa alta;
+  un ID existente significa edición. En pantallas amplias, la navegación
+  principal cambia a una barra lateral.
+
+FLUJO DE UNA LECTURA
+
+1. La persona escribe datos en RecordScreen.
+2. RecordViewModel conserva los campos y ejecuta RecordValidation al guardar.
+3. Si son válidos, crea un HealthRecord y llama al repositorio.
+4. El repositorio llama al DAO; Room inserta o actualiza la fila en SQLite.
+5. La consulta Flow emite la lista actualizada.
+6. HealthViewModel publica el nuevo estado y Compose actualiza Inicio,
+   historial y resumen mensual. Al editar se conserva el mismo ID.
+
+No hay que pulsar un botón para recalcular después de guardar o eliminar:
+las pantallas se actualizan a partir de los datos observados.
+
+REQUISITOS Y DÓNDE ENCONTRARLOS
+
+Persistencia con Room y operaciones CRUD:
+  data/HealthRecord.kt, HealthRecordDao.kt, HealthDatabase.kt,
+  HealthRepository.kt; viewmodel/RecordViewModel.kt y HealthViewModel.kt.
+
+Registro manual de presión, glucosa y oxigenación:
+  ui/screens/RecordScreen.kt y domain/RecordValidation.kt.
+
+Registros del día, conteos y promedios:
+  ui/screens/DashboardScreen.kt.
+
+Todos los registros por fecha, editar y eliminar:
+  ui/screens/HistoryScreen.kt y ui/MiSaludApp.kt.
+
+Onboarding solo al primer uso completado:
+  ui/screens/OnboardingScreen.kt, data/OnboardingPreferences.kt,
+  viewmodel/StartupViewModel.kt.
+
+Splash e icono:
+  MainActivity.kt, app/src/main/AndroidManifest.xml y recursos detallados abajo.
+
+Modelo de vistas e inyección:
+  viewmodel/, di/AppModule.kt y MiSaludApplication.kt.
+
+Propuesta adicional sencilla:
+  ui/screens/MonthScreen.kt: resumen mensual, conteo de días y gráfica Canvas.
+
+ICONO Y SPLASH SCREEN
+
+Ya se incluye un icono vectorial y el tema de arranque. Sus archivos son:
+  app/src/main/res/drawable/ic_launcher_foreground.xml
+  app/src/main/res/mipmap-anydpi/ic_launcher.xml
+  app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+  app/src/main/res/drawable/ic_health_logo.xml
+  app/src/main/res/values/colors.xml y values-night/colors.xml
+  app/src/main/res/values/themes.xml y values-night/themes.xml
+  app/src/main/AndroidManifest.xml
+
+Para reemplazar el icono en Android Studio:
+1. Clic derecho en app/src/main/res > New > Image Asset.
+2. Elige Launcher Icons (Adaptive and Legacy).
+3. Define la imagen de primer plano y el fondo; revisa las distintas máscaras.
+4. Mantén el nombre ic_launcher si quieres conservar las referencias actuales.
+5. Pulsa Next y Finish; revisa los recursos generados y el manifiesto.
+Para un dibujo vectorial de interfaz se utiliza New > Vector Asset.
+Fuente: https://developer.android.com/studio/write/create-app-icons
+
+Theme.MiSalud.Starting hereda de Theme.SplashScreen. Define fondo, logo y
+postSplashScreenTheme. MainActivity llama installSplashScreen() antes de
+super.onCreate() y espera a que termine la lectura inicial de DataStore.
+
+En Android 12 y posteriores el sistema muestra un splash en los arranques
+en frío y ciertos arranques en caliente; incluye la primera apertura. Por eso
+el flujo correcto es splash del sistema + onboarding la primera vez, y splash
++ Inicio en las siguientes. Regresar a una app todavía abierta no equivale
+necesariamente a un arranque nuevo. No hay una segunda Activity de splash.
+Además del splash del sistema, esta copia incluye BrandSplashScreen en Compose:
+cuando la bienvenida ya se completó, muestra el logo y el nombre RitmoVital
+durante 1100 ms antes de Inicio. Al terminar el onboarding en la primera apertura
+se entra directamente a Inicio. DataStore conserva que la bienvenida se completó.
+Fuente: https://developer.android.com/develop/ui/views/launch/splash-screen/migrate
+
+PROPUESTA PARA EXPLICAR AL PROFESOR
+
+La mejora adicional es Estadísticas del mes. Usa los mismos registros que ya
+guarda Room: filtra por mes, cuenta los días con datos y calcula promedios.
+El selector permite graficar glucosa, presión u oxigenación por día. Canvas
+dibuja barras, ejes, etiquetas y una línea de promedio mensual. No requiere servidor ni una
+biblioteca adicional de gráficas. El listado de valores permite leer el dato
+exacto sin depender de la altura de una barra.
+
+GUION DE EXPOSICIÓN, 3–5 MINUTOS
+
+0:00–0:40 — Objetivo
+  “RitmoVital permite registrar manualmente glucosa, presión y oxigenación.
+  Los datos se guardan localmente con Room y pueden consultarse por fecha.”
+  Muestra la bienvenida o explica que DataStore recuerda que ya se terminó.
+
+0:40–1:40 — Funcionalidad
+  Agrega una lectura de ejemplo. Señala las unidades y los dos campos de
+  presión. Abre Inicio y muestra los promedios. Añade otra lectura del mismo
+  día para enseñar que se conservan ambas y cambia el conteo.
+
+1:40–2:30 — Editar y eliminar
+  Abre Registros, filtra una fecha y edita una lectura. Explica que se actualiza
+  la fila con el mismo ID. Muestra la confirmación de eliminación y cancélala
+  o elimina una lectura de prueba.
+
+2:30–3:30 — Implementación
+  Abre HealthRecord, HealthRecordDao y AppModule. Explica el recorrido:
+  pantalla → ViewModel → repositorio → DAO → Room. Hilt entrega las
+  dependencias y Flow notifica los cambios a la pantalla.
+
+3:30–4:30 — Propuesta y cierre
+  Abre Estadísticas y explica qué representa cada barra. Menciona que el promedio
+  mensual toma todas las lecturas, mientras cada barra resume un día.
+  Cierra y vuelve a abrir para mostrar que los registros permanecen.
+
+PRUEBA MANUAL PARA LA ENTREGA
+
+[ ] En una instalación nueva aparecen bienvenida y dashboard vacío.
+[ ] Completar bienvenida y reiniciar no vuelve a mostrarla.
+[ ] Intentar guardar campos vacíos muestra errores sin crear una fila.
+[ ] Capturar valores válidos y guardar crea una lectura.
+[ ] Agregar otra lectura del mismo día conserva ambas y actualiza promedios.
+[ ] Cambiar fecha/hora permite registrar una lectura de otro día.
+[ ] Registros muestra fechas en orden y filtros Todos/Hoy/Fecha funcionan.
+[ ] Editar actualiza valores sin duplicar la lectura.
+[ ] Cancelar una eliminación conserva el registro; confirmar lo elimina.
+[ ] Deslizar hacia la izquierda también abre la confirmación de eliminación.
+[ ] Volver desde un formulario modificado pide descartar o seguir editando.
+[ ] Cerrar y abrir la app conserva las lecturas guardadas.
+[ ] Estadísticas cambia de mes, permite elegir entre las tres mediciones y
+    muestra promedios, barras y valores diarios.
+[ ] Un mes sin datos muestra su estado vacío.
+[ ] Revisar teclado, desplazamiento del formulario, modo oscuro y rotación.
+
+PRUEBAS AUTOMÁTICAS Y ESTADO DE VERIFICACIÓN
+
+Incluidas:
+  app/src/test/java/com/example/misalud/domain/
+    Validaciones, promedios y agrupación por fechas.
+  app/src/androidTest/java/com/example/misalud/
+    Room real: varias lecturas por día, editar, borrar y persistir al reabrir.
+    DataStore real: false inicial, completar y true al reabrir preferencias.
+    HealthAppFlowTest: flujo completo de interfaz, promedios, edición,
+    cancelación de eliminación, eliminación y onboarding tras recreación.
+
+Comandos desde la carpeta raíz del proyecto:
+  ./gradlew assembleDebug
+  ./gradlew testDebugUnitTest
+  ./gradlew connectedDebugAndroidTest
+
+El último comando necesita un emulador o teléfono de prueba conectado.
+Para HealthAppFlowTest utiliza una instalación sin registros.
+En Windows utiliza gradlew.bat en lugar de ./gradlew.
+
+Verificado el 2 de diciembre de 2026 (hora de Monterrey):
+  - assembleDebug: compilación correcta.
+  - testDebugUnitTest: 10 pruebas aprobadas, 0 fallos.
+  - connectedDebugAndroidTest: 5 pruebas aprobadas, 0 fallos, en Pixel 8 API 34.
+  - lintDebug: 0 errores; conserva avisos sobre versiones de las dependencias
+    utilizadas en el curso. No es necesario actualizarlas para abrir el proyecto.
+  - Revisión visual en emulador: onboarding, formulario, dashboard, historial,
+    gráfica mensual, tema oscuro y texto al 130 %. También se comprobó la barra
+    lateral al simular un ancho de tablet.
+El APK se compila en modo debug para probar la entrega; no es una publicación
+firmada para Google Play. Las pruebas no sustituyen una validación en todos
+los modelos de teléfono.
+
+DATOS DE DEMOSTRACIÓN Y ALCANCE DE LA ENTREGA
+
+Las lecturas utilizadas en pruebas y capturas son sintéticas. No representan
+información de una paciente ni una valoración clínica. No se cargan datos de
+demostración en una instalación nueva: la aplicación comienza vacía.
+
+Este es un proyecto de desarrollo para abrir y revisar en Android Studio.
+Repositorio previsto para compartir el proyecto:
+https://github.com/ameicastt/App-Salud-Ame
+
+La preparación de esta guía no confirma que la publicación haya terminado.
+No es una publicación en Google Play. Los repositorios de la materia se
+consultaron como referencia y no se modificaron.
+
+FUENTES CONSULTADAS
+
+Curso, arquitectura Room/Hilt y versiones:
+https://github.com/Instituto-Tecnologico-de-la-Laguna/room/blob/main/gradle/libs.versions.toml
+https://github.com/Instituto-Tecnologico-de-la-Laguna/room/blob/main/app/src/main/java/com/atom/room/di/AppModule.kt
+https://github.com/Instituto-Tecnologico-de-la-Laguna/room/blob/main/app/src/main/java/com/atom/room/viewModel/CronosViewModel.kt
+
+Curso, onboarding y preferencia persistente:
+https://github.com/jmot4/OnBoardingApp/blob/master/app/src/main/java/com/example/onboardingapp/dataStore/StoreBoarding.kt
+
+Curso, ViewModel y navegación:
+https://github.com/Instituto-Tecnologico-de-la-Laguna/myapp/tree/mvv-01
+https://github.com/Instituto-Tecnologico-de-la-Laguna/myapp/tree/navegacion-02
+
+Documentación oficial Android, iconos y splash:
+https://developer.android.com/studio/write/create-app-icons
+https://developer.android.com/develop/ui/views/launch/splash-screen/migrate

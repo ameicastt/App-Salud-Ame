@@ -38,13 +38,5 @@ Navigation Compose y DataStore Preferences.
 Los registros se guardan exclusivamente en el dispositivo. El repositorio
 contiene el esquema de Room, no una base de datos con lecturas personales.
 
-## Guía del proyecto
 
-Consulta [LEEME.txt](LEEME.txt) para conocer las pantallas, la estructura del código
-y los cálculos de promedios.
 
-Referencias utilizadas en la materia:
-
-- [Ejemplo de Room](https://github.com/Instituto-Tecnologico-de-la-Laguna/room)
-- [Ejemplo de onboarding](https://github.com/jmot4/OnBoardingApp)
-- [Prácticas de Android](https://github.com/Instituto-Tecnologico-de-la-Laguna/myapp)
